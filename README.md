@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4.5-blue.svg)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10.x-red.svg)](https://nestjs.com/)
 
-A proxy that bridges [Plane](https://github.com/makeplane/plane) project management frontend with [Ever Gauzy](https://github.com/ever-co/ever-gauzy) backend services. It intercepts requests from Plane UI, transforms them to match the Gauzy API contract, forwards them, and transforms the responses back to the format Plane UI expects.
+A proxy that bridges [Plane](https://github.com/makeplane/plane) project management frontend with [Ever Gauzy](https://github.com/ever-co/gauzy) backend services. It intercepts requests from Plane UI, transforms them to match the Gauzy API contract, forwards them, and transforms the responses back to the format Plane UI expects.
 
 ```
 Plane UI  ──►  Proxy APIs ──►  Ever Gauzy API
@@ -45,7 +45,7 @@ The proxy can run in two modes:
 ## Project Structure
 
 ```
-ever-gauzy-plugins-plane/
+gauzy-plugins-plane/
 ├── apps/
 │   └── api-plane/              # Thin standalone runner (imports bootstrap)
 ├── packages/
@@ -80,8 +80,8 @@ ever-gauzy-plugins-plane/
 ### 1. Install dependencies
 
 ```bash
-git clone https://github.com/ever-co/ever-gauzy-plugins-plane.git
-cd ever-gauzy-plugins-plane
+git clone https://github.com/ever-co/gauzy-plugins-plane.git
+cd gauzy-plugins-plane
 yarn install
 ```
 
