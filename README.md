@@ -45,7 +45,7 @@ The proxy can run in two modes:
 ## Project Structure
 
 ```
-ever-gauzy-plugins-plane/
+gauzy-plugins-plane/
 ├── apps/
 │   └── api-plane/              # Thin standalone runner (imports bootstrap)
 ├── packages/
@@ -81,7 +81,7 @@ ever-gauzy-plugins-plane/
 
 ```bash
 git clone https://github.com/ever-co/gauzy-plugins-plane.git
-cd ever-gauzy-plugins-plane
+cd gauzy-plugins-plane
 yarn install
 ```
 
