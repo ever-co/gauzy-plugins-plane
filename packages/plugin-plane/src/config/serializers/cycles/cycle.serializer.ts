@@ -175,38 +175,46 @@ export function createCycleInputTransformer(
  * Transforms a cycle object into an input suitable for updating an organization sprint.
  *
  * @param {ICycle} cycle - The cycle object containing information about the sprint.
- * @returns {IOrganizationSprintUpdateInput} - The transformed input for updating the sprint.
+ * @returns {Partial<IOrganizationSprintUpdateInput>} - The transformed input for updating the sprint.
  */
 export function updateCycleInputTransformer(
 	cycle: Partial<Omit<ICycle, 'id'>>
-): IOrganizationSprintUpdateInput {
+): Partial<IOrganizationSprintUpdateInput> {
 	const {
 		name,
 		description,
 		project_id,
 		start_date,
 		end_date,
-		status: cycleStatus
+		status: cycleStatus,
+		owned_by_id
 	} = cycle;
 
-	// Calculate the cycle length
-	const length = calculateDaysBetween(start_date!, end_date!);
-
-	// Determine the status of the cycle
-	const status = cycleStatusToSprintStatus(cycleStatus!);
-
-	return {
+	const body: Partial<IOrganizationSprintUpdateInput> = {
 		memberIds: cycle.assignee_ids,
 		goal: description,
 		startDate: start_date,
 		endDate: end_date,
 		name,
-		length,
-		managerIds: [cycle.owned_by_id!],
 		sprintProgress: cycle.progress_snapshot,
-		projectId: project_id,
-		status
+		projectId: project_id
 	};
+
+	// Plane sends only the edited fields: derive the others only from what it sent
+	if (start_date && end_date) {
+		body.length = calculateDaysBetween(start_date, end_date);
+		body.status = determineCycleStatus(start_date, end_date);
+	}
+
+	if (cycleStatus) {
+		body.status = cycleStatusToSprintStatus(cycleStatus);
+	}
+
+	if (owned_by_id) {
+		body.managerIds = [owned_by_id];
+	}
+
+	return body;
 }
 
 /**
