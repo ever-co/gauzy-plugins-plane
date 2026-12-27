@@ -129,13 +129,14 @@ export class CyclesService extends ApiFetchService {
 			// Build the body request
 			const body = updateCycleInputTransformer(input);
 
-			const sprint: IOrganizationSprint = (
-				await this.apiFetch({
-					method: 'PUT',
-					path: `${this.path}/${id}`,
-					body
-				})
-			).data;
+			await this.apiFetch({
+				method: 'PUT',
+				path: `${this.path}/${id}`,
+				body
+			});
+
+			// Gauzy answers with the submitted columns only: read the whole sprint back
+			const sprint = await this.getExternalSprint(id);
 
 			const favoriteIds =
 				await this._userFavoriteService.findEmployeeFavoriteEntityIds(
