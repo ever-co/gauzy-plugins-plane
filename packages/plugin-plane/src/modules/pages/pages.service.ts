@@ -17,7 +17,7 @@ import { CreatePageDTO, UpdatePageDTO } from './dto';
 @Injectable()
 export class PagesService extends ApiFetchService {
 	/** In-memory cache for the default HelpCenter category ID */
-	private static defaultCategoryId: string | null = null;
+	private static readonly defaultCategoryIds = new Map<string, string>();
 
 	constructor(private readonly _serverFetchService: ApiFetchService) {
 		super(_serverFetchService['_httpService']);
@@ -78,13 +78,16 @@ export class PagesService extends ApiFetchService {
 
 	/**
 	 * Get or lazily create a default "Pages" HelpCenter category.
-	 * The ID is cached as a static property for the process lifetime.
+	 * Cache the ID only when both tenant and organization are known.
 	 * On restart, the existing category is found via GET and re-cached.
 	 */
 	private async getOrCreateDefaultCategory(): Promise<string> {
-		// Return from cache if available
-		if (PagesService.defaultCategoryId) {
-			return PagesService.defaultCategoryId;
+		const tenantId = currentTenantId();
+		const organizationId = getCurrentOrganizationSlug();
+		const key = tenantId && organizationId ? `${tenantId}:${organizationId}` : null;
+		const cached = key && PagesService.defaultCategoryIds.get(key);
+		if (cached) {
+			return cached;
 		}
 
 		try {
@@ -92,7 +95,7 @@ export class PagesService extends ApiFetchService {
 			const query = qs.stringify({
 				data: JSON.stringify({
 					relations: [],
-					findInput: { name: 'Pages' }
+					findInput: { name: 'Pages', organizationId: organizationId || undefined }
 				})
 			});
 			const response = await this.apiFetch({
@@ -105,7 +108,7 @@ export class PagesService extends ApiFetchService {
 			const existing = items.find((c: any) => c.name === 'Pages');
 
 			if (existing) {
-				PagesService.defaultCategoryId = existing.id;
+				if (key) PagesService.defaultCategoryIds.set(key, existing.id);
 				this.logger.log(`Found existing default Pages category: ${existing.id}`);
 				return existing.id;
 			}
@@ -122,11 +125,11 @@ export class PagesService extends ApiFetchService {
 					language: 'en',
 					color: '#3F76FF',
 					index: 0,
-					organizationId: getCurrentOrganizationSlug()
+					organizationId
 				}
 			});
 
-			PagesService.defaultCategoryId = created.data.id;
+			if (key) PagesService.defaultCategoryIds.set(key, created.data.id);
 			this.logger.log(`Created default Pages category: ${created.data.id}`);
 			return created.data.id;
 		} catch (error) {
