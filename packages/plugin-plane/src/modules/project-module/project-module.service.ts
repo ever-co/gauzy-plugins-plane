@@ -22,7 +22,8 @@ import {
 	employeeSettingSerializer,
 	getModulesQuery,
 	MEMBER_DEFAULT_VIEW_PROPS,
-	modulesTransformer
+	modulesTransformer,
+	updateModuleInputTransformer
 } from '../../config';
 import { ApiFetchService } from '../api-fetch/api-fetch.service';
 import { ProjectService } from '../project/project.service';
@@ -201,9 +202,10 @@ export class ProjectModuleService extends ApiFetchService {
 				: undefined;
 
 			// Transform the update input for API compatibility, using the correct managerId (userId)
-			const body = createModuleInputTransformer(
+			const body = updateModuleInputTransformer(
 				{ ...input },
-				lead?.employeeId
+				lead?.employeeId,
+				existingModule
 			);
 
 			// Update the module using a PATCH request
