@@ -30,14 +30,14 @@ describe('SearchIssuesService.findIssuesByOptions', () => {
 	];
 
 	// Query params reach the service as strings
-	async function search(options: Record<string, string>) {
+	async function search(options: Record<string, string>, tasks = items) {
 		const service = Object.create(SearchIssuesService.prototype);
 		Object.defineProperty(service, 'logger', {
 			value: { error: () => undefined }
 		});
 		Object.assign(service, {
 			path: '/tasks',
-			apiFetch: jest.fn(async () => ({ data: { items } }))
+			apiFetch: jest.fn(async () => ({ data: { items: tasks } }))
 		});
 		const issues = await service.findIssuesByOptions('proj-1', options);
 		return issues.map(({ name }: { name: string }) => name);
@@ -75,7 +75,7 @@ describe('SearchIssuesService.findIssuesByOptions', () => {
 		).toEqual(['Login page', 'Login with dates']);
 	});
 
-	it.each(['2', 'PRJ-2'])(
+	it.each(['2', 'PRJ-2', 'prj-2'])(
 		'finds an issue by its number (%s)',
 		async (text) => {
 			expect(await search({ search: text, cycle: 'true' })).toEqual([
@@ -87,11 +87,44 @@ describe('SearchIssuesService.findIssuesByOptions', () => {
 			expect(
 				await search({ search: text, parent: 'true', issue_id: '1' })
 			).toEqual(['Payments']);
+			expect(
+				await search({
+					search: text,
+					issue_relation: 'true',
+					issue_id: '1'
+				})
+			).toEqual(['Payments']);
 		}
 	);
 
-	it('does not match only part of an issue number', async () => {
-		expect(await search({ search: 'PRJ-22', cycle: 'true' })).toEqual([]);
+	it.each(['login 2', '2 login', 'OTHER-2', 'PRJ-22', 'PRJ-2 login'])(
+		'does not use the number of an issue when the text is not its whole number or code (%s)',
+		async (text) => {
+			expect(await search({ search: text, cycle: 'true' })).toEqual([]);
+			expect(await search({ search: text, target_date: 'none' })).toEqual(
+				[]
+			);
+			expect(
+				await search({ search: text, parent: 'true', issue_id: '1' })
+			).toEqual([]);
+			expect(
+				await search({ search: text, sub_issue: 'true', issue_id: '1' })
+			).toEqual([]);
+			expect(
+				await search({
+					search: text,
+					issue_relation: 'true',
+					issue_id: '1'
+				})
+			).toEqual([]);
+		}
+	);
+
+	it('still matches titles that contain a number', async () => {
+		const withNumber = [...items, task('4', 'Login 2 steps')];
+		expect(
+			await search({ search: 'login 2', cycle: 'true' }, withNumber)
+		).toEqual(['Login 2 steps']);
 	});
 
 	it.each([{}, { search: '' }])(
