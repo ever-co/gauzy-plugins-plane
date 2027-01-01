@@ -2,7 +2,7 @@
   "name": "ever-plan-api",
   "version": "0.1.0",
   "description": "Ever Plan Proxy APIs - One time runner",
-  "license": "",
+  "license": "Apache-2.0",
   "author": {
     "name": "Ever Co. LTD",
     "email": "ever@ever.co",
