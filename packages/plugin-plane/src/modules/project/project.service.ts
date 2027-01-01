@@ -215,8 +215,8 @@ export class ProjectService extends ApiFetchService {
 				]
 			);
 			return project;
-		} catch (error: any) {
-			throw new BadRequestException(error.message);
+		} catch (error) {
+			this.handleApiError(error);
 		}
 	}
 
