@@ -427,7 +427,7 @@ export class IssuesService extends ApiFetchService {
 			// Transform the input data for the update request
 			const body = updateIssueInputTransformer(
 				input,
-				state?.name as TaskStatusEnum,
+				state as IState,
 				project.members?.map((member) => member.employee) as IEmployee[] | undefined,
 				labels,
 			Array.from(modules) as string[],
