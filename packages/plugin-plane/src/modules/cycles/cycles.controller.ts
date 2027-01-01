@@ -41,18 +41,21 @@ export class CyclesController {
 	}
 
 	/**
-	 * Checks for overlaps with existing cycles before creating a new cycle.
+	 * Checks for overlaps with the other cycles of the project before creating or updating a cycle.
 	 *
-	 * @param input The start and end dates for the new cycle to be created.
+	 * @param input The start and end dates to check, and the ID of the cycle being updated, if any.
+	 * @param projectId The ID of the project the cycle belongs to.
 	 * @returns The status and optional error according to overlaps existing
 	 */
 	@HttpCode(HttpStatus.OK)
 	@ApiOperation({ summary: 'Check Data Overlaps' })
 	@Post('/date-check')
 	async checkDatesOverlap(
-		@Body() input: Pick<CycleDTO, 'start_date' | 'end_date'>
+		@Param('projectId') projectId: ID,
+		@Body()
+		input: Pick<CycleDTO, 'start_date' | 'end_date'> & { cycle_id?: ID }
 	) {
-		return await this._cycleService.checkDatesOverlap(input);
+		return await this._cycleService.checkDatesOverlap(input, projectId);
 	}
 
 	/**
