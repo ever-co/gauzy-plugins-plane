@@ -11,6 +11,7 @@ import {
 	IIssueUpdateInput,
 	IOrganizationProjectModule,
 	IReactionData,
+	IState,
 	IssueFindByTypeEnum,
 	IssueGroupByEnum,
 	IssueManyToManyGroupCriteria,
@@ -1284,7 +1285,7 @@ export function createIssueInputTransformer(
 
 export function updateIssueInputTransformer(
 	issue: IIssueUpdateInput,
-	status: TaskStatusEnum,
+	state: IState | undefined,
 	members?: IEmployee[],
 	tags?: IIssueLabel[],
 	modulesIds?: ID[],
@@ -1326,14 +1327,12 @@ export function updateIssueInputTransformer(
 				acc[taskKey] = value;
 			}
 
-			if ('state_id' in issue) {
-				acc['status'] = status;
+			if (state) {
+				acc['status'] = state.name as TaskStatusEnum;
 
+				// `null`, as `undefined` would be left out of the JSON body
 				acc['resolvedAt'] =
-					status.toLowerCase() === TaskStatusEnum.COMPLETED ||
-					status.toLowerCase() === TaskStatusEnum.DONE
-						? new Date()
-						: undefined;
+					state.group === 'completed' ? new Date() : null;
 			}
 			acc['organizationId'] = getCurrentOrganizationSlug();
 

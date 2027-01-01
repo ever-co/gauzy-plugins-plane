@@ -366,19 +366,6 @@ export class IssuesService extends ApiFetchService {
 				module_ids = []
 			} = input;
 
-			// Fetch the state only if a state_id is provided
-			let state: IState | undefined;
-
-			try {
-				if (input.state_id) {
-					state = await this._stateSerive.getOne(input.state_id!);
-				}
-			} catch (error: any) {
-				this.logger.warn(
-					`Failed to fetch state: ${error?.response?.data?.message || error.message}`
-				);
-			}
-
 			// Retrieve the existing issue and external issue details simultaneously
 			const [issue, externalIssue] = await Promise.all([
 				this.findOne(id, isDraft),
@@ -390,15 +377,20 @@ export class IssuesService extends ApiFetchService {
 			}
 
 			// ever-gauzy fork: the intake "Triage" state is not a Gauzy task status (see intakeStateId), so choosing it
-			// keeps the task's current status
+			// keeps the task's current status. So does an empty `state_id`, as an issue always has a state.
 			if (
-				issue.project_id &&
-				input.state_id === intakeStateId(issue.project_id)
+				!input.state_id ||
+				(issue.project_id &&
+					input.state_id === intakeStateId(issue.project_id))
 			) {
-				const { state_id: _triage, ...rest } = input;
+				const { state_id: _ignored, ...rest } = input;
 				input = rest as IIssueUpdateInput;
-				state = undefined;
 			}
+
+			// A failed lookup rejects the update before anything is written
+			const state: IState | undefined = input.state_id
+				? await this._stateSerive.getOne(input.state_id)
+				: undefined;
 
 			// Find labels
 			const labelResult =
@@ -427,7 +419,7 @@ export class IssuesService extends ApiFetchService {
 			// Transform the input data for the update request
 			const body = updateIssueInputTransformer(
 				input,
-				state?.name as TaskStatusEnum,
+				state,
 				project.members?.map((member) => member.employee) as IEmployee[] | undefined,
 				labels,
 			Array.from(modules) as string[],

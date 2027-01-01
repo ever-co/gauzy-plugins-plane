@@ -267,7 +267,7 @@ export class CyclesService extends ApiFetchService {
 		try {
 			return await this._issueService.update(
 				issueId,
-				{ cycle_id: undefined },
+				{ cycle_id: null },
 				false
 			);
 		} catch (error: any) {
