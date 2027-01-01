@@ -1285,7 +1285,7 @@ export function createIssueInputTransformer(
 
 export function updateIssueInputTransformer(
 	issue: IIssueUpdateInput,
-	state: IState,
+	state: IState | undefined,
 	members?: IEmployee[],
 	tags?: IIssueLabel[],
 	modulesIds?: ID[],
@@ -1327,7 +1327,7 @@ export function updateIssueInputTransformer(
 				acc[taskKey] = value;
 			}
 
-			if ('state_id' in issue) {
+			if (state) {
 				acc['status'] = state.name as TaskStatusEnum;
 
 				// `null`, as `undefined` would be left out of the JSON body
