@@ -178,10 +178,13 @@ export class UserFavoritesService extends ApiFetchService {
 					}
 					return favoriteTransformer(favorite, {
 						...entityData,
+						// Cycles and views are raw Gauzy entities, modules are already transformed
 						projectId:
 							entityType === FavoriteEntityTypeEnum.PROJECT
 								? entityData.id
-								: entityData?.project_id || null
+								: entityData?.project_id ||
+									entityData?.projectId ||
+									null
 					});
 				})
 			);
