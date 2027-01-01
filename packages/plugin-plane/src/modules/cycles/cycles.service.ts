@@ -860,9 +860,12 @@ export class CyclesService extends ApiFetchService {
 				`Progress snapshot saved for cycle ${cycleId}: ${snapshot.total_issues} total, ${snapshot.completed_issues} completed`
 			);
 
-			// 6. Get all tasks and filter incomplete ones (backlog, unstarted, started)
-			const allTasks = retrieveCycleTotalTasks(oldSprint);
-			const incompleteTasks = allTasks.filter((task) => {
+			// 6. Get the tasks still in the cycle and filter incomplete ones (backlog, unstarted, started).
+			// The sprint histories also bring tasks that were moved out of the cycle: those stay where they are.
+			const currentTasks = retrieveCycleTotalTasks(oldSprint).filter(
+				(task) => task.organizationSprintId === cycleId
+			);
+			const incompleteTasks = currentTasks.filter((task) => {
 				const status = task?.status?.toLowerCase() ?? '';
 				const taskStatusValue =
 					task?.taskStatus?.value?.toLowerCase() ?? '';
