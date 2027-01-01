@@ -226,7 +226,11 @@ export class ProjectService extends ApiFetchService {
 	 * @returns - A promise that resolves after getting the project
 	 * @memberof ProjectService
 	 */
-	async getProject(id: ID, relations?: string[]): Promise<IProject> {
+	async getProject(
+		id: ID,
+		relations?: string[],
+		memberReturnType: 'ids' | 'objects' = 'ids'
+	): Promise<IProject> {
 		try {
 			// ever-gauzy fork: the `tasks` relation was only loaded to count them (`total_issues`), and loading every
 			// task of a big project is expensive, so count them instead
@@ -256,7 +260,8 @@ export class ProjectService extends ApiFetchService {
 
 			const response = getProjectsResponse(
 				[project],
-				favoriteIds
+				favoriteIds,
+				memberReturnType
 			)[0] as IProject;
 
 			if (totalIssues !== undefined) {

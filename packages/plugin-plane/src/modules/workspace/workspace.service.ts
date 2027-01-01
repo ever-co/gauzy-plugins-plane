@@ -1575,7 +1575,8 @@ export class WorkspaceService extends ApiFetchService {
 				if (isNotEmpty(project_id)) {
 					const project = await this._projectService.getProject(
 						project_id!,
-						['members.employee.user']
+						['members.employee.user'],
+						'objects'
 					);
 					members = project.members || [];
 				} else {
@@ -1599,11 +1600,11 @@ export class WorkspaceService extends ApiFetchService {
 						({
 							member__display_name,
 							member__id,
-							member__avatar
+							member__avatar_url
 						}) => ({
 							member__display_name,
 							member__id,
-							member__avatar_url: member__avatar
+							member__avatar_url
 						})
 					)
 			};
