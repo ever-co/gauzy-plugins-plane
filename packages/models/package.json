@@ -11,7 +11,7 @@
     "type": "git",
     "url": "https://github.com/ever-co/gauzy-plugins-plane"
   },
-  "license": "AGPL-3.0",
+  "license": "Apache-2.0",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

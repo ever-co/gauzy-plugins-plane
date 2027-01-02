@@ -1,9 +1,9 @@
 # Ever Gauzy Integration with Plane
 
-[uri_license]: https://www.gnu.org/licenses/agpl-3.0.html
-[uri_license_image]: https://img.shields.io/badge/License-AGPL%20v3-blue.svg
+[uri_license]: https://www.apache.org/licenses/LICENSE-2.0
+[uri_license_image]: https://img.shields.io/badge/License-Apache%202.0-blue.svg
 
-[![License: AGPL v3][uri_license_image]][uri_license]
+[![License: Apache 2.0][uri_license_image]][uri_license]
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4.5-blue.svg)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10.x-red.svg)](https://nestjs.com/)
@@ -569,11 +569,15 @@ All other brand and product names are trademarks, registered trademarks, or serv
 
 ## License
 
-This project is licensed under the AGPLv3 License — see the [LICENSE](LICENSE) file for details.
+Ever® Gauzy™ Integration with Plane is open source under the [Apache License, Version 2.0](LICENSE). Copyright © 2024-present, Ever Co. LTD (see [NOTICE](NOTICE)).
+
+You may use, change and distribute it, in open-source and in closed-source products, under the terms of that license.
+
+We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help with a free hosting option (subject to [acceptance criteria](https://github.com/ever-co/gauzy/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)). Feel free to contact us at <mailto:ever@ever.co> to make a request.
 
 ## ©️ Copyright
 
-#### Copyright © 2024-present, Ever Co. LTD. All rights reserved
+#### Copyright © 2024-present, Ever Co. LTD
 
 ## 🔥 P.S
 
