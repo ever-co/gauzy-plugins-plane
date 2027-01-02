@@ -226,6 +226,60 @@ export function createModuleInputTransformer(
 	};
 }
 
+export function updateModuleInputTransformer(
+	module: Partial<ICreateModuleInput>,
+	managerId?: ID,
+	existingModule?: IOrganizationProjectModule
+): Partial<IOrganizationProjectModuleCreateInput> {
+	const body: Partial<IOrganizationProjectModuleCreateInput> = {};
+
+	if (module.name !== undefined) {
+		body.name = module.name;
+	}
+	if (module.description !== undefined) {
+		body.description = module.description;
+	}
+	if (module.status !== undefined) {
+		body.status = module.status as ProjectModuleStatusEnum;
+	}
+	if (module.start_date !== undefined) {
+		body.startDate = module.start_date;
+	}
+	if (module.target_date !== undefined) {
+		body.endDate = module.target_date;
+	}
+	const hasMemberIds = module.member_ids !== undefined;
+	const hasManagerUpdate =
+		module.lead_id === null ||
+		(module.lead_id !== undefined && managerId !== undefined);
+
+	if (hasMemberIds || hasManagerUpdate) {
+		const existingMembers = existingModule?.members ?? [];
+
+		body.memberIds = hasMemberIds
+			? (module.member_ids ?? []).map((id) => id)
+			: existingMembers
+					.filter((member) => !member.isManager && member.employeeId)
+					.map((member) => member.employeeId!);
+
+		body.managerIds = hasManagerUpdate
+			? managerId
+				? [managerId]
+				: []
+			: existingMembers
+					.filter((member) => member.isManager && member.employeeId)
+					.map((member) => member.employeeId!);
+	}
+	if (module.project_id !== undefined) {
+		body.projectId = module.project_id;
+	}
+	if (module.issues !== undefined) {
+		body.tasks = (module.issues ?? []).map((id) => ({ id }));
+	}
+
+	return body;
+}
+
 export const moduleRelations = [
 	'parent',
 	'project',

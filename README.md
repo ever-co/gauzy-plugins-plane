@@ -1,14 +1,14 @@
 # Ever Gauzy Integration with Plane
 
-[uri_license]: https://www.gnu.org/licenses/agpl-3.0.html
-[uri_license_image]: https://img.shields.io/badge/License-AGPL%20v3-blue.svg
+[uri_license]: https://www.apache.org/licenses/LICENSE-2.0
+[uri_license_image]: https://img.shields.io/badge/License-Apache%202.0-blue.svg
 
-[![License: AGPL v3][uri_license_image]][uri_license]
+[![License: Apache 2.0][uri_license_image]][uri_license]
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4.5-blue.svg)](https://www.typescriptlang.org/)
 [![NestJS](https://img.shields.io/badge/NestJS-10.x-red.svg)](https://nestjs.com/)
 
-A proxy that bridges [Plane](https://github.com/makeplane/plane) project management frontend with [Ever Gauzy](https://github.com/ever-co/ever-gauzy) backend services. It intercepts requests from Plane UI, transforms them to match the Gauzy API contract, forwards them, and transforms the responses back to the format Plane UI expects.
+A proxy that bridges [Plane](https://github.com/makeplane/plane) project management frontend with [Ever Gauzy](https://github.com/ever-co/gauzy) backend services. It intercepts requests from Plane UI, transforms them to match the Gauzy API contract, forwards them, and transforms the responses back to the format Plane UI expects.
 
 ```
 Plane UI  ──►  Proxy APIs ──►  Ever Gauzy API
@@ -45,7 +45,7 @@ The proxy can run in two modes:
 ## Project Structure
 
 ```
-ever-gauzy-plugins-plane/
+gauzy-plugins-plane/
 ├── apps/
 │   └── api-plane/              # Thin standalone runner (imports bootstrap)
 ├── packages/
@@ -80,8 +80,8 @@ ever-gauzy-plugins-plane/
 ### 1. Install dependencies
 
 ```bash
-git clone https://github.com/ever-co/ever-gauzy-plugins-plane.git
-cd ever-gauzy-plugins-plane
+git clone https://github.com/ever-co/gauzy-plugins-plane.git
+cd gauzy-plugins-plane
 yarn install
 ```
 
@@ -553,7 +553,7 @@ The workflow also supports `workflow_dispatch` for manual runs from the GitHub A
 ## ™️ Trademarks
 
 **Ever**® is a registered trademark of [Ever Co. LTD](https://ever.co).
-**Ever® Demand™**, **Ever® Gauzy™**, **Ever® Teams™**, **Ever® Rec™**, **Ever® Recu™**, **Ever® Cloc™**, **Ever® Works™** and **Ever® OpenSaaS™** are all trademarks of [Ever Co. LTD](https://ever.co).
+**Ever® Demand™**, **Ever® Gauzy™**, **Ever® Teams™**, **Ever® Rec™**, **Ever® Recu™**, **Ever® Works™** and **Ever® OpenSaaS™** are all trademarks of [Ever Co. LTD](https://ever.co).
 
 The trademarks may only be used with the written permission of Ever Co. LTD. and may not be used to promote or otherwise market competitive products or services.
 
@@ -569,11 +569,15 @@ All other brand and product names are trademarks, registered trademarks, or serv
 
 ## License
 
-This project is licensed under the AGPLv3 License — see the [LICENSE](LICENSE) file for details.
+Ever® Gauzy™ Integration with Plane is open source under the [Apache License, Version 2.0](LICENSE). Copyright © 2024-present, Ever Co. LTD (see [NOTICE](NOTICE)).
+
+You may use, change and distribute it, in open-source and in closed-source products, under the terms of that license.
+
+We support the open-source community. If you're building awesome non-profit/open-source projects, we're happy to help with a free hosting option (subject to [acceptance criteria](https://github.com/ever-co/gauzy/wiki/Free-license-and-hosting-for-Non-profit-and-Open-Source-projects)). Feel free to contact us at <mailto:ever@ever.co> to make a request.
 
 ## ©️ Copyright
 
-#### Copyright © 2024-present, Ever Co. LTD. All rights reserved
+#### Copyright © 2024-present, Ever Co. LTD
 
 ## 🔥 P.S
 

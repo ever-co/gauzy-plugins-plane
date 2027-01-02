@@ -888,7 +888,8 @@ export class WorkspaceService extends ApiFetchService {
 			// TODO: Include also links activities and filter both by createdAt to return most recent activities.
 			const activities: any[] = [];
 			for (let start = 0; start < sortedLogs.length; start += batchSize) {
-				const batch = await Promise.all(
+				// Gauzy keeps the activity logs of deleted tasks, so those are left out
+				const batch = await this.resolveExisting(
 					sortedLogs
 						.slice(start, start + batchSize)
 						.map(resolveActivity)
@@ -1575,7 +1576,8 @@ export class WorkspaceService extends ApiFetchService {
 				if (isNotEmpty(project_id)) {
 					const project = await this._projectService.getProject(
 						project_id!,
-						['members.employee.user']
+						['members.employee.user'],
+						'objects'
 					);
 					members = project.members || [];
 				} else {
@@ -1599,11 +1601,11 @@ export class WorkspaceService extends ApiFetchService {
 						({
 							member__display_name,
 							member__id,
-							member__avatar
+							member__avatar_url
 						}) => ({
 							member__display_name,
 							member__id,
-							member__avatar_url: member__avatar
+							member__avatar_url
 						})
 					)
 			};
@@ -1676,7 +1678,8 @@ export class WorkspaceService extends ApiFetchService {
 				entity: BaseEntityEnum.Task
 			});
 
-			const notifications = await Promise.all(
+			// Gauzy keeps the notifications of deleted tasks, so those are left out
+			const notifications = await this.resolveExisting(
 				(userNotifications ?? []).map(async (notification) => {
 					const task = await this._issueService.getExternalIssue(
 						notification.entityId,

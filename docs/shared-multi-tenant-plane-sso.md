@@ -101,7 +101,7 @@ Why level 2 is worth building:
 
 Status against the current codebase:
 
-**Already done (security fix — PRs `ever-co/ever-gauzy#9747` + `ever-co/ever-gauzy-plugins-plane#252`):**
+**Already done (security fix — PRs `ever-co/gauzy#9747` + `ever-co/gauzy-plugins-plane#252`):**
 - Session JWT is authoritative for tenant resolution → a shared, tenant-agnostic build resolves the
   tenant from login.
 

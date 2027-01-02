@@ -129,13 +129,14 @@ export class CyclesService extends ApiFetchService {
 			// Build the body request
 			const body = updateCycleInputTransformer(input);
 
-			const sprint: IOrganizationSprint = (
-				await this.apiFetch({
-					method: 'PUT',
-					path: `${this.path}/${id}`,
-					body
-				})
-			).data;
+			await this.apiFetch({
+				method: 'PUT',
+				path: `${this.path}/${id}`,
+				body
+			});
+
+			// Gauzy answers with the submitted columns only: read the whole sprint back
+			const sprint = await this.getExternalSprint(id);
 
 			const favoriteIds =
 				await this._userFavoriteService.findEmployeeFavoriteEntityIds(
@@ -266,7 +267,7 @@ export class CyclesService extends ApiFetchService {
 		try {
 			return await this._issueService.update(
 				issueId,
-				{ cycle_id: undefined },
+				{ cycle_id: null },
 				false
 			);
 		} catch (error: any) {
@@ -322,13 +323,14 @@ export class CyclesService extends ApiFetchService {
 	}
 
 	/**
-	 * Checks for overlaps with existing cycles before creating a new cycle.
+	 * Checks for overlaps with the other cycles of the project before creating or updating a cycle.
 	 *
-	 * @param input The start and end dates for the new cycle to be created.
+	 * @param input The start and end dates to check, and the ID of the cycle being updated, if any.
+	 * @param projectId The ID of the project the cycle belongs to.
 	 * @returns The status and optional error according to overlaps existing
 	 */
 	async checkDatesOverlap(
-		input: Pick<ICycle, 'start_date' | 'end_date'>,
+		input: Pick<ICycle, 'start_date' | 'end_date'> & { cycle_id?: ID },
 		projectId?: ID
 	) {
 		try {
@@ -337,7 +339,7 @@ export class CyclesService extends ApiFetchService {
 
 			// Check for date overlaps using moment.js
 			const hasOverlap = this.checkForDateOverlap(
-				cycles,
+				cycles.filter((cycle) => cycle.id !== input.cycle_id),
 				input.start_date!,
 				input.end_date!
 			);
@@ -858,9 +860,12 @@ export class CyclesService extends ApiFetchService {
 				`Progress snapshot saved for cycle ${cycleId}: ${snapshot.total_issues} total, ${snapshot.completed_issues} completed`
 			);
 
-			// 6. Get all tasks and filter incomplete ones (backlog, unstarted, started)
-			const allTasks = retrieveCycleTotalTasks(oldSprint);
-			const incompleteTasks = allTasks.filter((task) => {
+			// 6. Get the tasks still in the cycle and filter incomplete ones (backlog, unstarted, started).
+			// The sprint histories also bring tasks that were moved out of the cycle: those stay where they are.
+			const currentTasks = retrieveCycleTotalTasks(oldSprint).filter(
+				(task) => task.organizationSprintId === cycleId
+			);
+			const incompleteTasks = currentTasks.filter((task) => {
 				const status = task?.status?.toLowerCase() ?? '';
 				const taskStatusValue =
 					task?.taskStatus?.value?.toLowerCase() ?? '';

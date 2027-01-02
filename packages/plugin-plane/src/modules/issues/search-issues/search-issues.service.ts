@@ -70,13 +70,23 @@ export class SearchIssuesService extends ApiFetchService {
 				return acc;
 			}, new Set<ID>());
 
+			// Issues can also be searched by their whole number or project code and number, e.g. `12` or `PRJ-12`
+			const [, searchedCode, searchedNumber] =
+				search?.trim().match(/^(?:(.+)-)?(\d+)$/) ?? [];
+
 			// Filter issues based on the type ('parentable' or 'childable') and search criteria
 			const filteredIssues = issues.items.filter((issue) => {
 				// Common conditions (excluding self and matching the search text)
 				const isNotSelf = issue.id !== issue_id;
+				const matchesNumber =
+					Number(searchedNumber) === issue.number &&
+					(!searchedCode ||
+						searchedCode.toLowerCase() ===
+							issue.project?.code?.toLowerCase());
 				const matchesSearch =
 					!search ||
-					issue.title!.toLowerCase().includes(search.toLowerCase());
+					issue.title!.toLowerCase().includes(search.toLowerCase()) ||
+					matchesNumber;
 
 				// If searching for children (`sub_issue`), only include issues with no parent
 				if (sub_issue) {
@@ -106,10 +116,11 @@ export class SearchIssuesService extends ApiFetchService {
 
 				// Filter issues with Target date `undefined`. This is used when search to add issues in calendar layout
 				if (target_date === IIssueTagetFilterValueEnum.NONE) {
-					return !issue.dueDate;
+					return matchesSearch && !issue.dueDate;
 				}
 
-				return true; // WARNING : Try to handle this properly
+				// No other filter handled here (e.g. adding existing issues to a cycle or a module), only match the search text
+				return matchesSearch;
 			});
 
 			return parentableIssuesTransformer(filteredIssues);

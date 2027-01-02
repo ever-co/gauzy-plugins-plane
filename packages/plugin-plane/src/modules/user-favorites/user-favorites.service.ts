@@ -126,8 +126,8 @@ export class UserFavoritesService extends ApiFetchService {
 			).data;
 			const favoritesItems = favorites.items;
 
-			// Retrieve favorites related data
-			const enrichedFavorites = await Promise.all(
+			// Retrieve favorites related data. Gauzy keeps the favorites of deleted entities, so those are left out
+			const enrichedFavorites = await this.resolveExisting(
 				favoritesItems.map(async (favorite) => {
 					const entityType = apiFavoriteEntityToProxy(
 						favorite.entity
@@ -178,10 +178,13 @@ export class UserFavoritesService extends ApiFetchService {
 					}
 					return favoriteTransformer(favorite, {
 						...entityData,
+						// Cycles and views are raw Gauzy entities, modules are already transformed
 						projectId:
 							entityType === FavoriteEntityTypeEnum.PROJECT
 								? entityData.id
-								: entityData?.project_id || null
+								: entityData?.project_id ||
+									entityData?.projectId ||
+									null
 					});
 				})
 			);

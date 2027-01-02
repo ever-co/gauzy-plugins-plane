@@ -129,6 +129,34 @@ export class ApiFetchService {
 	}
 
 	/**
+	 * Like `Promise.all`, but leaves out the requests whose upstream record no longer exists (404), so that one
+	 * deleted record does not fail the whole list. Any other error still rejects.
+	 *
+	 * @param requests - One request per item of the list
+	 * @returns The results that were found, in the order of the requests
+	 */
+	protected async resolveExisting<T>(requests: Promise<T>[]): Promise<T[]> {
+		const results = await Promise.all(
+			requests.map((request) =>
+				request.then(
+					(value) => [value],
+					(error: unknown): T[] => {
+						if (
+							error instanceof NotFoundException ||
+							(isAxiosError(error) && error.response?.status === 404)
+						) {
+							return [];
+						}
+						throw error;
+					}
+				)
+			)
+		);
+
+		return results.flatMap((result) => result);
+	}
+
+	/**
 	 * Fetch data from the API
 	 * @param configs - The configurations for the API fetch
 	 * @returns The data from the API

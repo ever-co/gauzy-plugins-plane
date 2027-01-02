@@ -178,7 +178,7 @@ export function createProjectInputTransformer(
 			data.archivedAt = input.archived_at;
 			data.isArchived = true;
 		} else {
-			data.archivedAt = undefined;
+			data.archivedAt = null; // `undefined` would be left out of the JSON body
 			data.isArchived = false;
 		}
 	}
